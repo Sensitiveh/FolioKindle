@@ -2,18 +2,20 @@
 
 把一本或一批 EPUB 转成 AZW3、MOBI，或同时生成两种格式。在本机完成转换，保留原书。支持简体中文、繁体中文和中英文混排。
 
-[下载最新版](https://github.com/Sensitiveh/FolioKindle/releases/latest) · [查看双平台构建](https://github.com/Sensitiveh/FolioKindle/actions/workflows/build.yml)
+[中文使用手册](docs/guide.md) · [下载最新版](https://github.com/Sensitiveh/FolioKindle/releases/latest) · [查看双平台构建](https://github.com/Sensitiveh/FolioKindle/actions/workflows/build.yml)
 
 ![折页中文界面](docs/preview.png)
 
 ## 开始使用
 
-| 平台 | 压缩包标识 | 打开方式 |
-| --- | --- | --- |
-| Apple 芯片 Mac，目标为 macOS 13 及以上 | `macos-arm64` | 解压并打开 `FolioKindle.app`（折页） |
-| Windows 10 / 11 x64 | `windows-x64` | 完整解压文件夹，运行 `FolioKindle.exe`，将同目录的引擎保留在原位 |
+点击下表下载 v1.0.1 对应的压缩包。发布页的 **Source code** 和绿色 **Code** 菜单中的 ZIP 仅提供源码。
 
-两个包都内置转换引擎，无需安装 Calibre、Go 或 Python。Windows 界面使用 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。Mac 包只有本地临时签名，未经 Apple 公证。Windows 包没有发行商签名。系统可能提示无法验证发布者。可用发布页的 SHA-256 核对文件。
+| 平台 | 直接下载 | 打开方式 |
+| --- | --- | --- |
+| Apple 芯片 Mac，目标为 macOS 13 及以上 | [macos-arm64.zip](https://github.com/Sensitiveh/FolioKindle/releases/download/v1.0.1/FolioKindle-1.0.1-macos-arm64.zip) | 解压并打开 `FolioKindle.app`（折页） |
+| Windows 10 / 11 x64 | [windows-x64.zip](https://github.com/Sensitiveh/FolioKindle/releases/download/v1.0.1/FolioKindle-1.0.1-windows-x64.zip) | 完整解压文件夹，运行 `FolioKindle.exe`，将同目录的引擎保留在原位 |
+
+两个包都内置转换引擎，无需安装 Calibre、Go 或 Python。Windows 界面使用 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。Mac 包只有本地临时签名，未经 Apple 公证。Windows 包没有发行商签名。系统可能提示无法验证发布者。[手册](docs/guide.md)提供 SHA-256 校验命令、系统提示处理方法及常见问题解答。
 
 1. 把 EPUB 拖进窗口，或点击「选择书籍」。快捷键为 Mac 上的 ⌘O 和 Windows 上的 Ctrl+O。
 2. 勾选输出格式。默认使用 AZW3，可同时勾选 MOBI。默认在每本原书旁边保存，也可以指定同一文件夹。
