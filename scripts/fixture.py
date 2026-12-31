@@ -37,7 +37,8 @@ def make(path, version):
         add("OEBPS/style.css", "h1 { color: #245678; } p { text-indent: 2em; }")
         add("OEBPS/cover.png", base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="))
         add("OEBPS/a.xhtml", page("清晨", '<h1>清晨</h1><p>海风吹过邮局的窗台。</p><img src="cover.png" alt="岛"/><a href="b.xhtml">下一章</a>'))
-        add("OEBPS/b.xhtml", page("夜航", '<h1>夜航</h1><p>灯塔亮了。A letter from the island.</p>'))
+        long_text = "「風從海上來，船兒慢慢靠岸。」——這是第幾封信？" * 220
+        add("OEBPS/b.xhtml", page("夜航", f'<h1>夜航</h1><p>灯塔亮了。A letter from the island.</p><p>{long_text}</p><p>終章：晚安，世界！</p>'))
 
 if __name__ == "__main__":
     make(sys.argv[1], int(sys.argv[2]))

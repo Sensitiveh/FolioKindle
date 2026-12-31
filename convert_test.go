@@ -51,7 +51,7 @@ func TestPublish(t *testing.T) {
 }
 
 // Decode PalmDOC records independently of the converter, up to the declared
-// text length. The short fixture occupies a single record per rendition.
+// text length, ignoring trailing index data and multi-byte overlap.
 func readFixture(t *testing.T, data []byte, format string) {
 	t.Helper()
 	u16 := func(i int) int { return int(binary.BigEndian.Uint16(data[i:])) }
@@ -68,31 +68,38 @@ func readFixture(t *testing.T, data []byte, format string) {
 		index++
 	}
 	h := record(index)
-	if u16(h) != 2 || u16(h+8) != 1 || u32(h+36) != 8 {
+	if u16(h) != 2 || u16(h+8) < 3 || u32(h+36) != 8 {
 		t.Fatal("unexpected KF8 header")
 	}
-	raw := data[record(index+1):record(index+2)]
+
 	var text []byte
-	for len(text) < u32(h+4) {
-		b := raw[0]
-		raw = raw[1:]
-		switch {
-		case b >= 1 && b <= 8:
-			text = append(text, raw[:b]...)
-			raw = raw[b:]
-		case b < 128:
-			text = append(text, b)
-		case b >= 192:
-			text = append(text, ' ', b^128)
-		default:
-			pair := int(b&63)*256 + int(raw[0])
+	for i := 1; i <= u16(h+8); i++ {
+		raw := data[record(index+i):record(index+i+1)]
+		end := min(i*u16(h+10), u32(h+4))
+		for len(text) < end {
+			b := raw[0]
 			raw = raw[1:]
-			for n := 0; n < (pair&7)+3; n++ {
-				text = append(text, text[len(text)-(pair>>3)])
+			switch {
+			case b >= 1 && b <= 8:
+				text = append(text, raw[:b]...)
+				raw = raw[b:]
+			case b < 128:
+				text = append(text, b)
+			case b >= 192:
+				text = append(text, ' ', b^128)
+			default:
+				pair := int(b&63)*256 + int(raw[0])
+				raw = raw[1:]
+				for n := 0; n < (pair&7)+3; n++ {
+					text = append(text, text[len(text)-(pair>>3)])
+				}
 			}
 		}
 	}
-	for _, s := range []string{"海风吹过邮局的窗台", "灯塔亮了", "A letter from the island"} {
+	if bytes.Count(text, []byte("「風從海上來，船兒慢慢靠岸。」——這是第幾封信？")) != 220 {
+		t.Fatal("truncated or corrupt Chinese text")
+	}
+	for _, s := range []string{"終章：晚安，世界！", "海风吹过邮局的窗台", "灯塔亮了", "A letter from the island"} {
 		if !bytes.Contains(text, []byte(s)) {
 			t.Fatalf("missing text %s: %s", s, text)
 		}

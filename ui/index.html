@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>折页 · FolioKindle</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="folder" viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="remove" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+<header>
+ <img src="icon.svg" width="37" alt=""><h1>折页</h1><span>EPUB 格式转换</span>
+ <small><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 4 5 8 9 10 4-2 9-6 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>仅在本机处理</small>
+</header>
+<main>
+ <section>
+  <div class="bar">
+   <h2>书籍队列</h2><span id="count"></span>
+   <button id="clear" hidden>清空</button>
+   <button id="add" hidden><svg><use href="#plus"/></svg>添加书籍</button>
+  </div>
+  <div id="empty">
+   <img src="book.svg" alt="">
+   <strong>拖入 EPUB 电子书</strong>
+   <p>支持一次添加多本书</p>
+   <button id="pick" class="primary"><svg><use href="#plus"/></svg>选择书籍</button>
+  </div>
+  <ul id="list" hidden></ul>
+  <div id="note" role="status"></div>
+ </section>
+ <aside>
+  <h2>输出格式<span>可多选</span></h2>
+  <label><input id="azw3" type="checkbox" checked><b>AZW3</b><i><svg><use href="#tick"/></svg></i><span>保留更多排版细节</span></label>
+  <label><input id="mobi" type="checkbox"><b>MOBI</b><i><svg><use href="#tick"/></svg></i><span>适用于 Kindle Touch 及更新机型</span></label>
+  <div class="bar save"><h2>保存位置</h2><button id="reset" hidden>恢复默认</button></div>
+  <button id="folderBtn"><svg><use href="#folder"/></svg><span id="location">与原书相同</span><span>更改</span></button>
+  <p>重名时自动编号，保留已有文件</p>
+  <div class="bottom">
+   <div id="status" role="status"></div>
+   <progress hidden></progress>
+   <button id="start" class="primary" disabled>开始转换</button>
+  </div>
+ </aside>
+</main>
+<div id="drop" hidden>松开以添加 EPUB</div>
+<template id="row">
+ <li><div class="spine" aria-hidden="true"></div><div class="detail"><strong></strong><div class="results"></div><div class="error"></div></div>
+ <button class="remove" aria-label="从队列移除"><svg><use href="#remove"/></svg></button></li>
+</template>
+<script src="app.js"></script>
+</body>
+</html>
