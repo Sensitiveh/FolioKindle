@@ -53,7 +53,8 @@ if win:
     subprocess.run(["go", "run", "github.com/akavel/rsrc@v0.10.2", "-ico", "resources/Folio.ico",
                     "-manifest", "resources/app.manifest", "-o", "rsrc_windows_amd64.syso"], check=True)
 else:
-    env["MACOSX_DEPLOYMENT_TARGET"] = "13.0"
+    env.update(MACOSX_DEPLOYMENT_TARGET="13.0", CGO_CFLAGS="-O2 -mmacosx-version-min=13.0",
+               CGO_LDFLAGS="-mmacosx-version-min=13.0")
     shutil.copyfile("resources/Folio.icns", res / "Folio.icns")
     info = dict(CFBundleDisplayName="折页", CFBundleName="FolioKindle", CFBundleExecutable="FolioKindle",
                 CFBundleIdentifier="io.github.Sensitiveh.FolioKindle", CFBundlePackageType="APPL",
@@ -67,7 +68,12 @@ subprocess.run(["go", "build", "-tags", "desktop,production", "-trimpath", "-ldf
                 "-o", bindir / ("FolioKindle" + suffix), "."], env=env, check=True)
 modules = subprocess.check_output(["go", "list", "-deps", "-tags", "desktop,production",
     "-f", "{{with .Module}}{{if not .Main}}{{.Path}}|{{.Dir}}{{end}}{{end}}", "."], env=env, text=True)
+goroot = subprocess.check_output(["go", "env", "GOROOT"], text=True).strip()
 with (res / "Go-Licenses.txt").open("w", encoding="utf-8") as notices:
+    go_license = Path(goroot) / "LICENSE"
+    if not go_license.exists():  # Homebrew keeps the license above libexec.
+        go_license = Path(goroot).parent / "LICENSE"
+    print(go_license.read_text(encoding="utf-8"), file=notices)
     for item in sorted(set(modules.splitlines())):
         if not item:
             continue
