@@ -10,7 +10,7 @@ import sys
 import tarfile
 import zipfile
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 ENGINE = "v0.5.5"
 DIGESTS = {
     "macos-arm64.tar.gz": "44634d191cf726955ed6d99297d47545e04a0f513655e2b762b0eeac8a4a0ea0",

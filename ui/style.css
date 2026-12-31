@@ -71,3 +71,4 @@ li strong{font-weight:500}
 .error{user-select:text}
 #drop{position:fixed;inset:12px;display:grid;place-items:center;border-radius:14px;background:#edfaf5f5;color:var(--teal);border:2px dashed #238578;font-size:20px;pointer-events:none}
 @media(max-height:565px){header{height:60px}main{height:calc(100vh - 60px)}aside,section{padding-top:16px;padding-bottom:16px}label{padding:9px 12px;margin-top:8px}.save{margin-top:12px}.bottom{padding-top:12px}}
+.warning{color:#86530e;font-size:12px}

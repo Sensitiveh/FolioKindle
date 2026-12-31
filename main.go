@@ -59,11 +59,11 @@ func (a *App) Books(paths []string) []Book {
 	return books
 }
 
-func (a *App) Convert(path, folder, format string) (string, error) {
+func (a *App) Convert(path, folder, format string) (Output, error) {
 	a.mu.Lock()
 	if a.cancel != nil {
 		a.mu.Unlock()
-		return "", errors.New("正在处理其他书籍")
+		return Output{}, errors.New("正在处理其他书籍")
 	}
 	ctx, cancel := context.WithTimeout(a.ctx, 10*time.Minute)
 	a.cancel = cancel
@@ -78,10 +78,10 @@ func (a *App) Convert(path, folder, format string) (string, error) {
 	}()
 	saved, err := convert(ctx, a.engine, path, folder, format)
 	if errors.Is(err, context.Canceled) {
-		return "", nil
+		return Output{}, nil
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
-		return "", errors.New("转换超过 10 分钟，请检查原书或拆分后重试")
+		return Output{}, errors.New("转换超过 10 分钟，请检查原书或拆分后重试")
 	}
 	return saved, err
 }

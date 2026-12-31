@@ -138,12 +138,15 @@ func TestEndToEnd(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Log("EPUB " + v + " -> " + format)
-			data, err := os.ReadFile(output)
+			if (v == "2") != (output.Warning != "") {
+				t.Fatalf("unexpected warning for EPUB %s: %q", v, output.Warning)
+			}
+			data, err := os.ReadFile(output.Path)
 			if err != nil {
 				t.Fatal(err)
 			}
 			readFixture(t, data, format)
-			if dest != "" && filepath.Dir(output) != dest {
+			if dest != "" && filepath.Dir(output.Path) != dest {
 				t.Fatal("wrong output directory")
 			}
 			dest = t.TempDir()

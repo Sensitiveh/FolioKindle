@@ -30,13 +30,16 @@ function renderBook(book) {
   const results = row.querySelector('.results');
   results.textContent = size(book.size);
   const errors = [];
+  const warnings = new Set();
   for (const f of formats) {
-    if (book.outputs[f]) {
+    const output = book.outputs[f];
+    if (output) {
+      if (output.warning) warnings.add(output.warning);
       const button = document.createElement('button');
       button.innerHTML = '<svg><use href="#folder"/></svg>';
       button.append(f.toUpperCase());
-      button.title = '显示文件 · ' + book.outputs[f];
-      button.onclick = () => api.Reveal(book.outputs[f]).catch(e => notify(String(e), true));
+      button.title = '显示文件 · ' + output.path;
+      button.onclick = () => api.Reveal(output.path).catch(e => notify(String(e), true));
       results.append(button);
     } else if (book.active === f) {
       results.append('正在转换 ' + f.toUpperCase());
@@ -44,6 +47,7 @@ function renderBook(book) {
       errors.push(f.toUpperCase() + ' · ' + book.errors[f]);
     }
   }
+  row.querySelector('.warning').textContent = [...warnings].join(' · ');
   row.querySelector('.error').textContent = errors.join('  ');
   row.querySelector('.remove').disabled = running;
 }
@@ -139,7 +143,7 @@ async function run() {
       $('status').textContent = '正在转换 ' + (progress.value + 1) + ' / ' + jobs.length;
       try {
         const result = await api.Convert(book.path, folder, format);
-        if (result) book.outputs[format] = result;
+        if (result?.path) book.outputs[format] = result;
       } catch (e) {
         book.errors[format] = String(e);
       } finally {

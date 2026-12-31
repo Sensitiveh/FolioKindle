@@ -114,22 +114,28 @@ func publish(ctx context.Context, src, stem, ext string) (string, error) {
 	}
 }
 
-func convert(ctx context.Context, engine, input, folder, format string) (string, error) {
+type Output struct {
+	Path    string `json:"path"`
+	Warning string `json:"warning"`
+}
+
+// Epub3-Kindle 0.5.5 exits 1 after writing a book with warnings, 2 on failure.
+func convert(ctx context.Context, engine, input, folder, format string) (Output, error) {
 	if format != "azw3" && format != "mobi" {
-		return "", errors.New("请选择 AZW3 或 MOBI")
+		return Output{}, errors.New("请选择 AZW3 或 MOBI")
 	}
 	if err := checkBook(input); err != nil {
-		return "", err
+		return Output{}, err
 	}
 	if folder == "" {
 		folder = filepath.Dir(input)
 	}
 	if !filepath.IsAbs(folder) {
-		return "", errors.New("请重新选择保存位置")
+		return Output{}, errors.New("请重新选择保存位置")
 	}
 	dir, err := os.MkdirTemp(folder, ".folio-")
 	if err != nil {
-		return "", errors.New("无法写入，请重新选择可用的保存位置")
+		return Output{}, errors.New("无法写入，请重新选择可用的保存位置")
 	}
 	defer os.RemoveAll(dir)
 	tmp := filepath.Join(dir, "book."+format)
@@ -137,25 +143,33 @@ func convert(ctx context.Context, engine, input, folder, format string) (string,
 	hideConsole(cmd)
 	// ExitError.Stderr contains bounded diagnostic output from Cmd.Output.
 	_, err = cmd.Output()
+	var warning string
 	if ctx.Err() != nil {
-		return "", ctx.Err()
+		return Output{}, ctx.Err()
 	}
 	if err != nil {
 		var exit *exec.ExitError
 		if !errors.As(err, &exit) {
-			return "", errors.New("转换引擎未能启动，请重新解压完整应用包")
+			return Output{}, errors.New("转换引擎未能启动，请重新解压完整应用包")
 		}
 		detail := strings.TrimSpace(string(exit.Stderr))
-		if strings.Contains(strings.ToLower(detail), "encrypt") || strings.Contains(strings.ToLower(detail), "drm") {
-			return "", errors.New("不支持受保护的内容，请使用无 DRM 的 EPUB")
+		if exit.ExitCode() == 1 && strings.HasPrefix(detail, "warning[W") {
+			warning = "已生成，部分内容可能简化，请核对阅读效果"
+			if strings.Contains(detail, "warning[W004]") {
+				warning = "已生成，部分排版可能因阅读器而异"
+			}
+		} else {
+			if strings.Contains(strings.ToLower(detail), "encrypt") || strings.Contains(strings.ToLower(detail), "drm") {
+				return Output{}, errors.New("不支持受保护的内容，请使用无 DRM 的 EPUB")
+			}
+			if len(detail) > 400 {
+				detail = detail[:400] + "…"
+			}
+			return Output{}, errors.New(strings.TrimSpace("转换失败，请检查 EPUB 内容。 " + detail))
 		}
-		if len(detail) > 400 {
-			detail = detail[:400] + "…"
-		}
-		return "", errors.New(strings.TrimSpace("转换失败，请检查 EPUB 内容。 " + detail))
 	}
 	if err := validateOutput(tmp, format); err != nil {
-		return "", err
+		return Output{}, err
 	}
 	name := filepath.Base(input)
 	stem := strings.TrimSuffix(name, filepath.Ext(name))
@@ -164,7 +178,7 @@ func convert(ctx context.Context, engine, input, folder, format string) (string,
 	}
 	saved, err := publish(ctx, tmp, filepath.Join(folder, stem), format)
 	if err != nil && ctx.Err() == nil {
-		return "", fmt.Errorf("保存失败，请检查磁盘空间和权限。%w", err)
+		return Output{}, fmt.Errorf("保存失败，请检查磁盘空间和权限。%w", err)
 	}
-	return saved, err
+	return Output{Path: saved, Warning: warning}, err
 }

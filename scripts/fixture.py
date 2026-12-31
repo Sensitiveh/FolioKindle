@@ -34,7 +34,10 @@ def make(path, version):
         <navPoint id="n2" playOrder="2"><navLabel><text>夜航</text></navLabel><content src="b.xhtml"/></navPoint></navMap></ncx>""")
         if v3:
             add("OEBPS/nav.xhtml", page("目录", '<nav epub:type="toc"><ol><li><a href="a.xhtml">清晨</a></li><li><a href="b.xhtml">夜航</a></li></ol></nav>'))
-        add("OEBPS/style.css", "h1 { color: #245678; } p { text-indent: 2em; }")
+        css = "h1 { color: #245678; } p { text-indent: 2em; }"
+        if not v3:
+            css += "p + p { margin-top: 1.5em; }"  # KF8 presentation warning W004
+        add("OEBPS/style.css", css)
         add("OEBPS/cover.png", base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="))
         add("OEBPS/a.xhtml", page("清晨", '<h1>清晨</h1><p>海风吹过邮局的窗台。</p><img src="cover.png" alt="岛"/><a href="b.xhtml">下一章</a>'))
         long_text = "「風從海上來，船兒慢慢靠岸。」——這是第幾封信？" * 220
