@@ -39,7 +39,7 @@ def make(path, version):
             css += "p + p { margin-top: 1.5em; }"  # KF8 presentation warning W004
         add("OEBPS/style.css", css)
         add("OEBPS/cover.png", base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="))
-        add("OEBPS/a.xhtml", page("清晨", '<h1>清晨</h1><p>海风吹过邮局的窗台。</p><img src="cover.png" alt="岛"/><a href="b.xhtml">下一章</a>'))
+        add("OEBPS/a.xhtml", page("清晨", '<h1>清晨</h1><p>海风吹过邮局的窗台。</p><img src="cover.png" alt="岛" style="max-width: 80%"/><a href="b.xhtml">下一章</a>'))
         long_text = "「風從海上來，船兒慢慢靠岸。」——這是第幾封信？" * 220
         add("OEBPS/b.xhtml", page("夜航", f'<h1>夜航</h1><p>灯塔亮了。A letter from the island.</p><p>{long_text}</p><p>終章：晚安，世界！</p>'))
 

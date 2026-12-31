@@ -99,7 +99,7 @@ func readFixture(t *testing.T, data []byte, format string) {
 	if bytes.Count(text, []byte("「風從海上來，船兒慢慢靠岸。」——這是第幾封信？")) != 220 {
 		t.Fatal("truncated or corrupt Chinese text")
 	}
-	for _, s := range []string{"終章：晚安，世界！", "海风吹过邮局的窗台", "灯塔亮了", "A letter from the island"} {
+	for _, s := range []string{"width: 80%", "終章：晚安，世界！", "海风吹过邮局的窗台", "灯塔亮了", "A letter from the island"} {
 		if !bytes.Contains(text, []byte(s)) {
 			t.Fatalf("missing text %s: %s", s, text)
 		}

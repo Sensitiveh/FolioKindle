@@ -139,7 +139,11 @@ func convert(ctx context.Context, engine, input, folder, format string) (Output,
 	}
 	defer os.RemoveAll(dir)
 	tmp := filepath.Join(dir, "book."+format)
-	cmd := exec.CommandContext(ctx, engine, input, "-o", tmp)
+	source, err := fitBook(ctx, input, dir)
+	if err != nil {
+		return Output{}, fmt.Errorf("准备 EPUB 失败。%w", err)
+	}
+	cmd := exec.CommandContext(ctx, engine, source, "-o", tmp)
 	hideConsole(cmd)
 	// ExitError.Stderr contains bounded diagnostic output from Cmd.Output.
 	_, err = cmd.Output()
